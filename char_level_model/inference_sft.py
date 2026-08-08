@@ -8,7 +8,7 @@ device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cp
 
 model = GPT(vocab_size=new_vocab_size, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS)
 
-model.load_state_dict(torch.load("./full_transformer_tiny_shakespeare_sft.pt"))
+model.load_state_dict(torch.load("/home/nz-dgx-spark-01/Documents/Nyalazone/pytorch_testing/full_transformer_tiny_shakespeare_sft.pt"))
 model.eval()
 
 print("Generate: ")
