@@ -1,4 +1,4 @@
-def tokenize(text: str):
+def create_vocab(text: str):
     encoded_text = list(text.encode("utf-8"))
     print("Original length: ", len(encoded_text))
 
@@ -36,6 +36,21 @@ def _encode(encoded_text: list):
         j += 1
 
     return merges
+
+def tokenize(merges: dict, text: str):
+
+    tokens = list(text.encode("utf-8"))
+
+    for merge_pair, idx in merges.items():
+
+        i = 0
+        while i < len(tokens)-1:
+            if tokens[i] == merge_pair[0] and tokens[i+1] == merge_pair[1]:
+                tokens[i] = idx
+                tokens.pop(i+1)
+            i += 1
+
+    return tokens
 
 def decode(tokens: list, vocab: dict):
 

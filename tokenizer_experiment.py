@@ -35,10 +35,24 @@ def decode(tokens: list, merges: dict):
     decoded_str = [inp.decode(encoding="utf-8", errors="replace") for inp in input_bytes]
     return decoded_str
 
+def tokenize(merges: dict, text: str):
+
+    tokens = list(text.encode("utf-8"))
+
+    for merge_pair, idx in merges.items():
+
+        i = 0
+        while i < len(tokens)-1:
+            if tokens[i] == merge_pair[0] and tokens[i+1] == merge_pair[1]:
+                tokens[i] = idx
+                tokens.pop(i+1)
+            i += 1
+
+    return tokens
     
-with open(file="/home/rohan/Nyalazone/pytorch_testing/shakespeare_dataset.txt", mode="r") as f:
-    text = f.read()
-# text = "In response to this incident, we began a large-scale retrospective review of our own cybersecurity evaluations. In particular, we looked for evidence that Claude—like the OpenAI models that accessed Hugging Face—was able to access the internet from within testing environments that should have been sealed off."
+# with open(file="/home/rohan/Nyalazone/pytorch_testing/shakespeare_dataset.txt", mode="r") as f:
+#     text = f.read()
+text = "In response to this incident, we began a large-scale retrospective review of our own cybersecurity evaluations. In particular, we looked for evidence that Claude—like the OpenAI models that accessed Hugging Face—was able to access the internet from within testing environments that should have been sealed off."
 # text = "Hello world, some apple in town."
 encoded_text = list(text.encode("utf-8"))
 print("Original length: ", len(encoded_text))
@@ -60,3 +74,7 @@ print("After tokenizing length: ", len(tokens))
 # print("Decoding: ", new_text := "".join(decode(tokens=tokens_to_decode, merges=merges)))
 # print("Original text: ", text)
 # print(text == new_text)
+
+# testing tokenize function
+tokenized_tokens = tokenize(merges=merges, text=text)
+print(tokens == tokenized_tokens)
