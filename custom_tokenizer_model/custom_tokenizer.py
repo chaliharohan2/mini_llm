@@ -58,3 +58,8 @@ def decode(tokens: list, vocab: dict):
 
     decoded_str = [inp.decode(encoding="utf-8", errors="replace") for inp in input_bytes]
     return decoded_str
+
+if __name__ == "__main__":
+    text = "In response to this incident, we began a large-scale retrospective review of our own cybersecurity evaluations. In particular, we looked for evidence that Claude—like the OpenAI models that accessed Hugging Face—was able to access the internet from within testing environments that should have been sealed off."
+
+    merges, vocab = create_vocab(text=text)

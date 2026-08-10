@@ -1,3 +1,5 @@
+import json
+
 def encode(encoded_text: list):
     tokens = list(encoded_text)
     merges = {}
@@ -78,3 +80,18 @@ print("After tokenizing length: ", len(tokens))
 # testing tokenize function
 tokenized_tokens = tokenize(merges=merges, text=text)
 print(tokens == tokenized_tokens)
+
+"""
+testing saving and reloading merges
+"""
+# saved_merges = {str(k): v for k, v in merges.items()}
+# with open("./merges.json", mode="w") as f:
+#     json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
+
+import ast
+with open("./merges.json", mode="r") as f:
+    saved_merges = json.load(fp=f)
+reloaded_merges = {ast.literal_eval(k): v for k, v in saved_merges.items()}
+print(reloaded_merges)
+reloaded_merge_tokenized_tokens = tokenize(merges=reloaded_merges, text=text)
+print(tokens == reloaded_merge_tokenized_tokens)
