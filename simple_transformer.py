@@ -1,12 +1,16 @@
+from pathlib import Path
+
 import torch 
 import torch.nn as nn
-from config import project_path
+from config import project_path, load_env_file, env_int
+
+_cfg = load_env_file(Path(__file__).with_suffix(".env"))
 
 device = torch.device("cuda")
-MAX_LENGTH = 10
-BATCH_SIZE = 32
-EMBEDDING_SIZE = 200
-HEAD_SIZE = 400
+MAX_LENGTH = env_int(_cfg, "MAX_LENGTH")
+BATCH_SIZE = env_int(_cfg, "BATCH_SIZE")
+EMBEDDING_SIZE = env_int(_cfg, "EMBEDDING_SIZE")
+HEAD_SIZE = env_int(_cfg, "HEAD_SIZE")
 
 class SimpleTransformer(nn.Module):
     def __init__(self, vocab_size, embedding_size):

@@ -6,19 +6,21 @@ from custom_tokenizer import Custom_Tokenizer
 import torch.nn as nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from config import project_path
+from config import project_path, load_env_file, env_int, env_float, env_bool
+
+_cfg = load_env_file(Path(__file__).with_suffix(".env"))
 
 DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
-MAX_LENGTH = 300
-BATCH_SIZE = 32
-EMBEDDING_SIZE = 200
-HEAD_SIZE = 20
+MAX_LENGTH = env_int(_cfg, "MAX_LENGTH")
+BATCH_SIZE = env_int(_cfg, "BATCH_SIZE")
+EMBEDDING_SIZE = env_int(_cfg, "EMBEDDING_SIZE")
+HEAD_SIZE = env_int(_cfg, "HEAD_SIZE")
 
-NUM_HEADS = 10
-NUM_DECODER_BLOCKS = 6
-DROPOUT_VAL = 0.1
-TRAIN_TOKENIZER = False
+NUM_HEADS = env_int(_cfg, "NUM_HEADS")
+NUM_DECODER_BLOCKS = env_int(_cfg, "NUM_DECODER_BLOCKS")
+DROPOUT_VAL = env_float(_cfg, "DROPOUT_VAL")
+TRAIN_TOKENIZER = env_bool(_cfg, "TRAIN_TOKENIZER")
 
 class AttentionHead(nn.Module):
     def __init__(self, embedding_size, head_size):

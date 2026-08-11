@@ -8,9 +8,11 @@ import json
 import random
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from config import project_path
+from config import project_path, load_env_file, env_int
 
-BATCH_SIZE = 2
+_cfg = load_env_file(Path(__file__).with_suffix(".env"))
+
+BATCH_SIZE = env_int(_cfg, "BATCH_SIZE")
 
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 

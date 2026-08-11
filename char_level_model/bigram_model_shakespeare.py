@@ -6,11 +6,13 @@ import torch.nn as nn
 from torch.nn import functional as F
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from config import project_path
+from config import project_path, load_env_file, env_int
+
+_cfg = load_env_file(Path(__file__).with_suffix(".env"))
 
 device = torch.device("cpu")
-max_length = 10
-batch_size = 32
+max_length = env_int(_cfg, "MAX_LENGTH")
+batch_size = env_int(_cfg, "BATCH_SIZE")
 
 class BigramModel(nn.Module):
     def __init__(self, vocab_size):
