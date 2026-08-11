@@ -1,8 +1,14 @@
+import sys
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 from full_transformer import MAX_LENGTH, EMBEDDING_SIZE, HEAD_SIZE, NUM_DECODER_BLOCKS, NUM_HEADS, token_to_char, vocab_size, GPT, tokenizer
 import json
 import random
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import project_path
 
 BATCH_SIZE = 2
 
@@ -133,7 +139,7 @@ def sft_interm_eval(model: GPT, interval: int, phase: str):
 if __name__ == "__main__":
     # load model 
     model = GPT(vocab_size=vocab_size, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS)
-    model.load_state_dict(torch.load("./full_transformer_tiny_shakespeare.pt"))
+    model.load_state_dict(torch.load(project_path("full_transformer_tiny_shakespeare.pt")))
 
     # initialize new embedding and final linear output projection layer taking into account special tokens
     model.text_embedding_table = update_embeddings(old_text_embeddings=model.text_embedding_table, new_vocab_size=new_vocab_size)
@@ -146,7 +152,7 @@ if __name__ == "__main__":
     raw_dataset = []
 
     try:
-        with open("/home/nz-dgx-spark-01/Documents/Nyalazone/pytorch_testing/datasets/sft_shakespeare_dataset/sft_dataset.jsonl", mode="r") as f:
+        with open(project_path("datasets", "sft_shakespeare_dataset", "sft_dataset.jsonl"), mode="r") as f:
             for line in f:
                 data_entry = json.loads(s=line)
                 input_tokens, output_tokens = tokenization_helper(input_text=data_entry["input"], output_text=data_entry["output"], tokenizer=tokenizer)
@@ -220,7 +226,7 @@ if __name__ == "__main__":
         if avg_test_loss < best_test_loss:
             best_test_loss = avg_test_loss
             print("Saving model....\n\n")
-            torch.save(obj=model.state_dict(), f="./full_transformer_tiny_shakespeare_sft.pt")
+            torch.save(obj=model.state_dict(), f=project_path("full_transformer_tiny_shakespeare_sft.pt"))
             num_tries = 0
         elif num_tries > 0:
             print("Loss did not decrease for 2 times in a row, exiting....\n\n")

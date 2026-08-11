@@ -1,8 +1,12 @@
+import sys
+from pathlib import Path
+import random
 import torch
-from custom_tokenizer import create_vocab, decode
+from custom_tokenizer import Custom_Tokenizer
 import torch.nn as nn
-import json
-import ast
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import project_path
 
 DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
@@ -14,7 +18,7 @@ HEAD_SIZE = 20
 NUM_HEADS = 10
 NUM_DECODER_BLOCKS = 6
 DROPOUT_VAL = 0.1
-TRAIN_TOKENIZER = True
+TRAIN_TOKENIZER = False
 
 class AttentionHead(nn.Module):
     def __init__(self, embedding_size, head_size):
@@ -123,7 +127,7 @@ class GPT(nn.Module):
 
         return x
 
-    def generate(self, max_tokens, token_to_char, max_context_length, start_token=1, greedy=False):
+    def generate(self, max_tokens, tokenizer: Custom_Tokenizer, vocab: dict, max_context_length, start_token=1, greedy=False):
         with torch.no_grad():
             sequence = torch.tensor([start_token], device=DEVICE).unsqueeze(0) if type(start_token) == int else torch.tensor(start_token, device=DEVICE).unsqueeze(0)
             for _ in range(max_tokens):
@@ -135,34 +139,146 @@ class GPT(nn.Module):
                     pred = torch.argmax(preds, dim=-1).unsqueeze(0)
                 else:
                     pred = torch.multinomial(preds, num_samples=1)
-                pred_token = token_to_char.get(pred.item())
+                pred_token = tokenizer.decode(tokens=[pred.item()], vocab=vocab)[0]
+
                 print(pred_token, end="", flush=True)
 
                 sequence = torch.cat([sequence, pred], dim=1)
 
-# load the dataset
-with open("../shakespeare_dataset.txt", mode="r") as f:
-    dataset = f.read()
-
-if TRAIN_TOKENIZER:
-    merges, vocab = create_vocab(text=dataset)
-    # save the merges
-    saved_merges = {str(k): v for k, v in merges.items()}
-    with open("./merges.json", mode="w") as f:
-        json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
-    # save the vocab
-    saved_vocab = {k: str(v) for k, v in vocab.items()}
-    with open("./vocab.json", mode="w") as g:
-        json.dump(obj=saved_vocab, fp=g, indent=2, ensure_ascii=False)
-else:
-    # load the merges
-    with open("./merges.json", mode="r") as f:
-        saved_merges = json.load(fp=f)
-    merges = {ast.literal_eval(k): v for k, v in saved_merges.items()}
-    # load the vocab
-    with open("./vocab.json", mode="r") as g:
-        saved_vocab = json.load(fp=g)
-    vocab = {int(k): ast.literal_eval(v) for k, v in saved_vocab.items()}
-
 if __name__ == "__main__":
-    ...
+    # load the dataset
+    with open(project_path("shakespeare_dataset.txt"), mode="r") as f:
+        dataset = f.read()
+    # load tokenizer class
+    tokenizer = Custom_Tokenizer()
+
+    if TRAIN_TOKENIZER: # train tokenizer from scratch
+        merges, vocab, tokenized_dataset = tokenizer.train_tokenizer(dataset=dataset)
+    else: # load the trained tokenizer
+        merges, vocab, tokenized_dataset = tokenizer.load_trained_tokenizer(dataset=dataset)
+
+    vocab_size = len(vocab)
+    tokenizer.vocab_size = vocab_size
+
+    # Training components initialized
+    model = GPT(vocab_size=vocab_size, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS)
+    loss_fn = nn.CrossEntropyLoss()
+    optimizer = torch.optim.AdamW(params=model.parameters(), lr=3e-4)
+
+    j = 0
+    raw_dataset = []
+
+    while j < len(tokenized_dataset):
+
+        # skip sequences whose length is not equal to max length (usually will be end sequences)
+        if len(tokenized_dataset[j:j+MAX_LENGTH]) == MAX_LENGTH and len(tokenized_dataset[j+1:j+1+MAX_LENGTH]) == MAX_LENGTH:
+            new_data = [torch.tensor(tokenized_dataset[j:j+MAX_LENGTH], device=torch.device("cpu")), torch.tensor(tokenized_dataset[j+1:j+1+MAX_LENGTH], device=torch.device("cpu"))]
+            raw_dataset.append(new_data)
+
+        j += 1
+
+    train_raw = raw_dataset[:int(0.9*len(raw_dataset))]
+    test_raw = raw_dataset[int(0.9*len(raw_dataset)):]
+
+    # shuffle data before splitting into batches
+    random.shuffle(train_raw)
+    random.shuffle(test_raw)
+
+    def make_batches(raw_data):
+        dataset = []
+        k = 0
+        while k < len(raw_data):
+            batch = raw_data[k:k+BATCH_SIZE]
+
+            in_tokens = torch.stack([data[0] for data in batch])
+            out_tokens = torch.stack([data[1] for data in batch])
+
+            dataset.append([in_tokens, out_tokens])
+            
+            k += BATCH_SIZE
+
+        return dataset
+
+    # break into training and test sets (90-10 split)
+    train_dataset = make_batches(raw_data=train_raw)
+    test_dataset = make_batches(raw_data=test_raw)
+
+    # define eval function for intermediate generation
+    def interm_eval(model: GPT, interval: int, phase: str):
+        model.eval()
+        
+        print("*"*100)
+        print(f"Generating after {interval} {phase} batches: ")
+        
+        model.generate(500, tokenizer=tokenizer, vocab=vocab, max_context_length=MAX_LENGTH)
+        
+        print("\n")
+        print("*"*100)
+        
+        model.train()
+
+    # training loop start
+
+    best_test_loss = float('inf')
+    num_tries = 0
+
+    for epoch in range(1, 100):
+
+        random.shuffle(train_dataset)
+        model.train()
+        epoch_train_loss_vals = []
+        train_interval = 0
+        epoch_test_loss_vals = []
+
+        # going through training batches
+        for data_in, data_out in train_dataset:
+
+            optimizer.zero_grad()
+
+            pred = model(data_in.to(DEVICE))
+
+            B, T, C = pred.shape
+
+            loss = loss_fn(pred.view(B*T, C), data_out.to(DEVICE).view(B*T))
+
+            epoch_train_loss_vals.append(loss.item())
+
+            loss.backward()
+            # TODO: Add gradient clipping later
+            optimizer.step()
+
+            if train_interval % 8000 == 0:
+                interm_eval(model=model, interval=train_interval, phase="Train")
+            train_interval += 1
+
+        # going through test batches
+        model.eval()
+        with torch.no_grad():
+            for test_data_in, test_data_out in test_dataset:
+                pred = model(test_data_in.to(DEVICE))
+                
+                B, T, C = pred.shape
+                
+                loss = loss_fn(pred.view(B*T, C), test_data_out.to(DEVICE).view(B*T))
+                
+                epoch_test_loss_vals.append(loss.item())
+
+        avg_train_loss = sum(epoch_train_loss_vals)/float(len(epoch_train_loss_vals))
+        avg_test_loss = sum(epoch_test_loss_vals)/float(len(epoch_test_loss_vals))
+
+        print("\nEpoch ", epoch, "\nAvg Training loss: ", avg_train_loss, "\nAvg Test Loss: ", avg_test_loss, "\n")
+        print("Generate: ")
+        model.generate(500, tokenizer=tokenizer, vocab=vocab, max_context_length=MAX_LENGTH)
+        print("\n")
+
+        if avg_test_loss < best_test_loss:
+            best_test_loss = avg_test_loss
+            print("Saving model....\n\n")
+            torch.save(obj=model.state_dict(), f=project_path("custom_tokenizer_model", "full_transformer_custom_tokenizer_tiny_shakespeare.pt"))
+            num_tries = 0
+        elif num_tries > 0:
+            print("Loss did not decrease for 2 times in a row, exiting....\n\n")
+            break
+        else:
+            print("Loss greater than previous epoch, not saving model\n\n")
+            num_tries += 1

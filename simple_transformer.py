@@ -1,5 +1,6 @@
 import torch 
 import torch.nn as nn
+from config import project_path
 
 device = torch.device("cuda")
 MAX_LENGTH = 10
@@ -71,7 +72,7 @@ class SimpleTransformer(nn.Module):
 
 
 
-with open("/home/nz-dgx-spark-01/Documents/Nyalazone/pytorch_testing/shakespeare_dataset.txt", mode="r") as f:
+with open(project_path("shakespeare_dataset.txt"), mode="r") as f:
     raw_data = f.read()
 
 raw_unique_chars = list(sorted(set(raw_data)))

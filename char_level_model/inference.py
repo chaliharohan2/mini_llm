@@ -1,13 +1,19 @@
+import sys
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 import json
 from full_transformer import MAX_LENGTH, EMBEDDING_SIZE, HEAD_SIZE, NUM_DECODER_BLOCKS, NUM_HEADS, token_to_char, vocab_size, GPT, tokenizer
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import project_path
+
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
 model = GPT(vocab_size=vocab_size, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS)
 
-model.load_state_dict(torch.load("/home/nz-dgx-spark-01/Documents/Nyalazone/pytorch_testing/full_transformer_tiny_shakespeare.pt"))
+model.load_state_dict(torch.load(project_path("full_transformer_tiny_shakespeare.pt")))
 model.eval()
 
 print("Generate: ")

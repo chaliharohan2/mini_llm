@@ -4,6 +4,10 @@ import random
 import sys
 import glob
 import json
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import project_path
 
 device = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
@@ -146,14 +150,14 @@ class GPT(nn.Module):
         self.generate(max_tokens=max_tokens, token_to_char=token_to_char, max_context_length=max_context_length, start_token=final_input, greedy=greedy)
 
 if DATASET_TO_USE == "tiny_shakespeare":
-    with open("/home/nz-dgx-spark-01/Documents/Nyalazone/pytorch_testing/shakespeare_dataset.txt", mode="r") as f:
+    with open(project_path("shakespeare_dataset.txt"), mode="r") as f:
         raw_data = f.read()
 elif DATASET_TO_USE == "full_shakespeare":
-    ROOT_DIR = "/home/nz-dgx-spark-01/Documents/Nyalazone/pytorch_testing/datasets/shakespeare-dataset/text"
+    ROOT_DIR = project_path("datasets", "shakespeare-dataset", "text")
     raw_data = ""
 
     for file_path in glob.glob("*.txt", root_dir=ROOT_DIR):
-        with open(f"{ROOT_DIR}/{file_path}", mode="r") as f:
+        with open(ROOT_DIR / file_path, mode="r") as f:
             raw_data += "\n" + f.read().replace("\u2019", "'")
 else:
     print("Incorrect dataset to use.")
@@ -283,7 +287,7 @@ if __name__ == "__main__":
         if avg_test_loss < best_test_loss:
             best_test_loss = avg_test_loss
             print("Saving model....\n\n")
-            torch.save(obj=model.state_dict(), f="./full_transformer_tiny_shakespeare.pt")
+            torch.save(obj=model.state_dict(), f=project_path("full_transformer_tiny_shakespeare.pt"))
             num_tries = 0
         elif num_tries > 0:
             print("Loss did not decrease for 2 times in a row, exiting....\n\n")

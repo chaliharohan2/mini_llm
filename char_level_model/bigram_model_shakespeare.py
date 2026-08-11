@@ -1,6 +1,12 @@
+import sys
+from pathlib import Path
+
 import torch
 import torch.nn as nn
 from torch.nn import functional as F
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from config import project_path
 
 device = torch.device("cpu")
 max_length = 10
@@ -32,7 +38,7 @@ class BigramModel(nn.Module):
 
     
 
-with open("/Users/rohan/Nyalazone/pytorch_testing/shakespeare_dataset.txt", mode="r") as f:
+with open(project_path("shakespeare_dataset.txt"), mode="r") as f:
     raw_data = f.read()
 
 raw_unique_chars = list(sorted(set(raw_data)))

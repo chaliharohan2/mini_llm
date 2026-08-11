@@ -59,7 +59,8 @@ def tokenize(merges: dict, text: str):
 
     return tokens
     
-# with open(file="/home/rohan/Nyalazone/pytorch_testing/shakespeare_dataset.txt", mode="r") as f:
+# from config import project_path
+# with open(file=project_path("shakespeare_dataset.txt"), mode="r") as f:
 #     text = f.read()
 text = "In response to this incident, we began a large-scale retrospective review of our own cybersecurity evaluations. In particular, we looked for evidence that Claude—like the OpenAI models that accessed Hugging Face—was able to access the internet from within testing environments that should have been sealed off."
 # text = "Hello world, some apple in town."
