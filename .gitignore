@@ -8,3 +8,4 @@ __pycache__/
 datasets/
 .cursor/
 CLAUDE.md
+*.env
