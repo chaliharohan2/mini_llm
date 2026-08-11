@@ -1,6 +1,8 @@
 import torch
 from custom_tokenizer import create_vocab, decode
 import torch.nn as nn
+import json
+import ast
 
 DEVICE = torch.device("cuda") if torch.cuda.is_available() else torch.device("cpu")
 
@@ -8,10 +10,11 @@ MAX_LENGTH = 300
 BATCH_SIZE = 32
 EMBEDDING_SIZE = 200
 HEAD_SIZE = 20
+
 NUM_HEADS = 10
 NUM_DECODER_BLOCKS = 6
-
 DROPOUT_VAL = 0.1
+TRAIN_TOKENIZER = True
 
 class AttentionHead(nn.Module):
     def __init__(self, embedding_size, head_size):
@@ -136,6 +139,30 @@ class GPT(nn.Module):
                 print(pred_token, end="", flush=True)
 
                 sequence = torch.cat([sequence, pred], dim=1)
+
+# load the dataset
+with open("../shakespeare_dataset.txt", mode="r") as f:
+    dataset = f.read()
+
+if TRAIN_TOKENIZER:
+    merges, vocab = create_vocab(text=dataset)
+    # save the merges
+    saved_merges = {str(k): v for k, v in merges.items()}
+    with open("./merges.json", mode="w") as f:
+        json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
+    # save the vocab
+    saved_vocab = {k: str(v) for k, v in vocab.items()}
+    with open("./vocab.json", mode="w") as g:
+        json.dump(obj=saved_vocab, fp=g, indent=2, ensure_ascii=False)
+else:
+    # load the merges
+    with open("./merges.json", mode="r") as f:
+        saved_merges = json.load(fp=f)
+    merges = {ast.literal_eval(k): v for k, v in saved_merges.items()}
+    # load the vocab
+    with open("./vocab.json", mode="r") as g:
+        saved_vocab = json.load(fp=g)
+    vocab = {int(k): ast.literal_eval(v) for k, v in saved_vocab.items()}
 
 if __name__ == "__main__":
     ...
