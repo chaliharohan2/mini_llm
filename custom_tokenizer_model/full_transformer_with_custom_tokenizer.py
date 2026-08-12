@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 import random
 import torch
-from custom_tokenizer import Custom_Tokenizer
+from custom_tokenizer import Custom_Tokenizer, Custom_Tokenizer_SFT
 import torch.nn as nn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -130,7 +130,7 @@ class GPT(nn.Module):
 
         return x
 
-    def generate(self, max_tokens, tokenizer: Custom_Tokenizer, vocab: dict, max_context_length, start_token=1, greedy=False):
+    def generate(self, max_tokens, tokenizer: Custom_Tokenizer, vocab: dict, max_context_length, start_token=32, greedy=False, end_special_token_id=None):
         with torch.no_grad():
             sequence = torch.tensor([start_token], device=DEVICE).unsqueeze(0) if type(start_token) == int else torch.tensor(start_token, device=DEVICE).unsqueeze(0)
             for _ in range(max_tokens):
@@ -142,11 +142,19 @@ class GPT(nn.Module):
                     pred = torch.argmax(preds, dim=-1).unsqueeze(0)
                 else:
                     pred = torch.multinomial(preds, num_samples=1)
-                pred_token = tokenizer.decode(tokens=[pred.item()], vocab=vocab)[0]
+                # for the sft inference, check if model generated end of sequence
+                if end_special_token_id is not None and (pred.item() == end_special_token_id):
+                    pred_token = vocab.get(end_special_token_id)
+                else:
+                    pred_token = tokenizer.decode(tokens=[pred.item()], vocab=vocab)[0]
 
                 print(pred_token, end="", flush=True)
 
                 sequence = torch.cat([sequence, pred], dim=1)
+
+    def generate_assistant_response(self, question, tokenizer: Custom_Tokenizer_SFT, merges: dict, vocab: dict, max_tokens, max_context_length, user_special_token_id, assistant_special_token_id, end_special_token_id, greedy=False):
+        final_input = [user_special_token_id, *tokenizer.tokenize(merges=merges, text="\n"), *tokenizer.tokenize(merges=merges, text=question), *tokenizer.tokenize(merges=merges, text="\n"), assistant_special_token_id, *tokenizer.tokenize(merges=merges, text="\n")]
+        self.generate(max_tokens=max_tokens, tokenizer=tokenizer, vocab=vocab, max_context_length=max_context_length, start_token=final_input, greedy=greedy, end_special_token_id=end_special_token_id)
 
 if __name__ == "__main__":
     # load the dataset

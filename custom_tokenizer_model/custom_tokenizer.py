@@ -122,6 +122,80 @@ class Custom_Tokenizer:
 
         return merges, vocab, tokenized_dataset
 
+class Custom_Tokenizer_SFT(Custom_Tokenizer):
+    def __init__(self, num_merges = None):
+        super().__init__(num_merges)
+
+    def tokenize_input(self, merges: dict, text: str, vocab: dict):
+        seq = []
+        
+        if "<user>" in text:
+            # append the user special token
+            user_special_token_id = next((k for k, v in vocab.items() if v == "<user>"), None)
+            if user_special_token_id is None:
+                raise Exception("No <user> token in vocab")
+            seq.append(user_special_token_id)
+
+            new_text = text.split("<user>")[1]
+            if "<assistant>" in new_text:
+                # append the main question tokens 
+                main_input_seq_text = new_text.split("<assistant>")[0]
+                main_input_seq_tokens = super().tokenize(merges=merges, text=main_input_seq_text)
+                for tok in main_input_seq_tokens:
+                    seq.append(tok)
+
+                # append the assistant special token
+                assistant_special_token_id = next((k for k, v in vocab.items() if v == "<assistant>"), None)
+                if assistant_special_token_id is None:
+                                raise Exception("No <assistant> token in vocab")
+                seq.append(assistant_special_token_id)
+
+                # append the new line token before the start of the output
+                end_input_seq_text = new_text.split("<assistant>")[1]
+                end_input_seq_tokens = super().tokenize(merges=merges, text=end_input_seq_text)
+                for tok in end_input_seq_tokens:
+                    seq.append(tok)
+    
+            else:
+                raise Exception("No <assistant> tag in input.")
+        else:
+            raise Exception("No <user> tag in input.")
+
+        return seq
+
+    def tokenize_output(self, merges: dict, text: str, vocab: dict):
+        seq = []
+        if "<end>" in text:
+            # append main output tokens
+            main_output_seq_text = text.split("<end>")[0]
+            main_output_seq_tokens = super().tokenize(merges=merges, text=main_output_seq_text)
+            for tok in main_output_seq_tokens:
+                seq.append(tok)
+
+            # append special end token
+            end_special_token_id = next((k for k, v in vocab.items() if v == "<end>"), None)
+            if end_special_token_id is None:
+                            raise Exception("No <end> token in vocab")
+            seq.append(end_special_token_id)
+        else:
+            raise Exception("No <user> tag in input.")
+
+        return seq
+
+    def load_trained_tokenizer(self, dataset = None, mode="train", new_tokens=[]):
+        """
+        Loads same vocab as base tokenizer but loads the special tokens like <pad>, <user>, etc
+        """
+        merges, vocab, tokenized_dataset = super().load_trained_tokenizer(dataset, mode)
+        old_vocab_size = len(vocab)
+        # add the special tokens
+        for tok in new_tokens:
+            if tok not in vocab:
+                idx = len(vocab)
+                vocab[idx] = tok
+
+        return merges, vocab, old_vocab_size
+
 class Custom_Tokenizer_With_Regex:
     def __init__(self, num_merges: int = None):
         self._vocab_size = None
@@ -200,39 +274,46 @@ class Custom_Tokenizer_With_Regex:
 
   
 if __name__ == "__main__":
-    with open(file=project_path("shakespeare_dataset.txt"), mode="r") as f:
-        text = f.read()
-    # text = "In response to this incident, we began a large-scale retrospective review of our own cybersecurity evaluations. In particular, we looked for evidence that Claude-like the OpenAI models that accessed Hugging Face-was able to access the internet from within testing environments that should have been sealed off."
-    tokenizer = Custom_Tokenizer(500)
-    tokenizer_with_regex = Custom_Tokenizer_With_Regex(500)
+    ##### Comparing Regex vs no-regex approach
+    # with open(file=project_path("shakespeare_dataset.txt"), mode="r") as f:
+    #     text = f.read()
+    # # text = "In response to this incident, we began a large-scale retrospective review of our own cybersecurity evaluations. In particular, we looked for evidence that Claude-like the OpenAI models that accessed Hugging Face-was able to access the internet from within testing environments that should have been sealed off."
+    # tokenizer = Custom_Tokenizer(500)
+    # tokenizer_with_regex = Custom_Tokenizer_With_Regex(500)
 
-    ################ using direct approach
-    merges, vocab, tokens = tokenizer.create_vocab(text=text)
+    # ################ using direct approach
+    # merges, vocab, tokens = tokenizer.create_vocab(text=text)
 
-    # save the merges
-    saved_merges = {str(k): v for k, v in merges.items()}
-    with open(project_path("custom_tokenizer_model", "no_regex_merges.json"), mode="w") as f:
-        json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
-    # save the vocab
-    saved_vocab = {k: str(v) for k, v in vocab.items()}
-    with open(project_path("custom_tokenizer_model", "no_regex_vocab.json"), mode="w") as g:
-        json.dump(obj=saved_vocab, fp=g, indent=2, ensure_ascii=False)
+    # # save the merges
+    # saved_merges = {str(k): v for k, v in merges.items()}
+    # with open(project_path("custom_tokenizer_model", "no_regex_merges.json"), mode="w") as f:
+    #     json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
+    # # save the vocab
+    # saved_vocab = {k: str(v) for k, v in vocab.items()}
+    # with open(project_path("custom_tokenizer_model", "no_regex_vocab.json"), mode="w") as g:
+    #     json.dump(obj=saved_vocab, fp=g, indent=2, ensure_ascii=False)
 
-    ############### using regex approach
-    merges, vocab = tokenizer_with_regex.create_vocab(text=text)
+    # ############### using regex approach
+    # merges, vocab = tokenizer_with_regex.create_vocab(text=text)
 
-    # save the merges
-    saved_merges = {str(k): v for k, v in merges.items()}
-    with open(project_path("custom_tokenizer_model", "with_regex_merges.json"), mode="w") as f:
-        json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
-    # save the vocab
-    saved_vocab = {k: str(v) for k, v in vocab.items()}
-    with open(project_path("custom_tokenizer_model", "with_regex_vocab.json"), mode="w") as g:
-        json.dump(obj=saved_vocab, fp=g, indent=2, ensure_ascii=False)
+    # # save the merges
+    # saved_merges = {str(k): v for k, v in merges.items()}
+    # with open(project_path("custom_tokenizer_model", "with_regex_merges.json"), mode="w") as f:
+    #     json.dump(obj=saved_merges, fp=f, indent=2, ensure_ascii=False)
+    # # save the vocab
+    # saved_vocab = {k: str(v) for k, v in vocab.items()}
+    # with open(project_path("custom_tokenizer_model", "with_regex_vocab.json"), mode="w") as g:
+    #     json.dump(obj=saved_vocab, fp=g, indent=2, ensure_ascii=False)
 
-    # print(merges)
-    # tokens = tokenizer_with_regex.tokenize(text=text, merges=merges)
-    # print(tokens)
-    # decoded_text = "".join(tokenizer_with_regex.decode(tokens=tokens, vocab=vocab))
-    # print(decoded_text)
-    # print(text == decoded_text)
+    # # print(merges)
+    # # tokens = tokenizer_with_regex.tokenize(text=text, merges=merges)
+    # # print(tokens)
+    # # decoded_text = "".join(tokenizer_with_regex.decode(tokens=tokens, vocab=vocab))
+    # # print(decoded_text)
+    # # print(text == decoded_text)
+    ###########################################
+
+    text = "Who is Romeo?"
+    tokenizer = Custom_Tokenizer()
+    merges, vocab, tokenized_dataset = tokenizer.load_trained_tokenizer(mode="test")
+    print(tokenizer.tokenize(merges=merges, text=text))

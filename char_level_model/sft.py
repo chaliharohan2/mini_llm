@@ -38,6 +38,8 @@ def update_final_proj_layer(old_linear_proj: nn.Linear, new_vocab_size: int):
     new_linear_output = nn.Linear(EMBEDDING_SIZE, new_vocab_size, device=device)
 
     with torch.no_grad():
+        # linear layers in pytorch store their weights transposes i.e. nn.Linear(2,3) has shape 3,2
+        # That is why, since vocab size is column length (out_features), it is actually stored as the rows in memory so we update the rows instead
         new_linear_output.weight[:old_linear_proj.weight.size(0), :] = old_linear_proj.weight
         new_linear_output.bias[:old_linear_proj.bias.size(0)] = old_linear_proj.bias
 
