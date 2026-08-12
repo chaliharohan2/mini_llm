@@ -102,7 +102,7 @@ class Custom_Tokenizer:
 
         return merges, vocab, tokenized_dataset
 
-    def load_trained_tokenizer(self, dataset: str):
+    def load_trained_tokenizer(self, dataset: str = None, mode="train"):
         print("Loading trained Tokenizer....")
         # load the merges
         with open("./merges.json", mode="r") as f:
@@ -112,8 +112,13 @@ class Custom_Tokenizer:
         with open("./vocab.json", mode="r") as g:
             saved_vocab = json.load(fp=g)
         vocab = {int(k): ast.literal_eval(v) for k, v in saved_vocab.items()}
+
         # get the tokens for the dataset
-        tokenized_dataset = self.tokenize(merges=merges, text=dataset)
+        tokenized_dataset = ""
+        if mode == "train":
+            if dataset is None or len(dataset) == 0:
+                raise Exception("No text provided in dataset for training")
+            tokenized_dataset = self.tokenize(merges=merges, text=dataset)
 
         return merges, vocab, tokenized_dataset
 

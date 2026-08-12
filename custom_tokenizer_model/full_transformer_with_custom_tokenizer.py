@@ -21,6 +21,7 @@ NUM_HEADS = env_int(_cfg, "NUM_HEADS")
 NUM_DECODER_BLOCKS = env_int(_cfg, "NUM_DECODER_BLOCKS")
 DROPOUT_VAL = env_float(_cfg, "DROPOUT_VAL")
 TRAIN_TOKENIZER = env_bool(_cfg, "TRAIN_TOKENIZER")
+LOAD_FROM_PREVIOUS_STATE = env_bool(_cfg, "LOAD_FROM_PREVIOUS_STATE")
 
 class AttentionHead(nn.Module):
     def __init__(self, embedding_size, head_size):
@@ -159,11 +160,18 @@ if __name__ == "__main__":
     else: # load the trained tokenizer
         merges, vocab, tokenized_dataset = tokenizer.load_trained_tokenizer(dataset=dataset)
 
+    if tokenized_dataset is None or len(tokenized_dataset) == 0:
+        raise Exception("No tokenized text from training")
+    
     vocab_size = len(vocab)
     tokenizer.vocab_size = vocab_size
 
     # Training components initialized
     model = GPT(vocab_size=vocab_size, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS)
+    if LOAD_FROM_PREVIOUS_STATE:
+        print("Loading saved model to resume training from previous state....\n")
+        model.load_state_dict(torch.load(project_path("custom_tokenizer_model", "full_transformer_custom_tokenizer_tiny_shakespeare.pt")))
+
     loss_fn = nn.CrossEntropyLoss()
     optimizer = torch.optim.AdamW(params=model.parameters(), lr=3e-4)
 
