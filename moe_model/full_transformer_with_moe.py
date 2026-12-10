@@ -73,30 +73,38 @@ class MixtureOfExperts(nn.Module):
         super().__init__()
 
 
-        self.expert = nn.Sequential(
-            nn.Linear(embedding_size, 4*embedding_size, device=DEVICE), # B, C, 4*E,
-            nn.ReLU(),
-            nn.Linear(4*embedding_size, embedding_size, device=DEVICE) # B, C, E
-        )
         self.all_experts = nn.ModuleList(
             [
-                self.expert for _ in num_experts
+                nn.Sequential(
+                    nn.Linear(embedding_size, 4*embedding_size, device=DEVICE), # B, C, 4*E,
+                    nn.ReLU(),
+                    nn.Linear(4*embedding_size, embedding_size, device=DEVICE) # B, C, E
+                )
+                for _ in range(num_experts)
             ]
         )
-        self.router = nn.Linear(1, num_experts)
+        self.router = nn.Linear(embedding_size, num_experts)
         self.softmax = nn.Softmax(dim=-1)
-        self.dropout = nn.Dropout(p=DROPOUT_VAL)
+        self.dropout = nn.Dropout(p=DROPOUT_VAL) # not used yet
 
     def forward(self, x):
 
-        # x after passing through attention and going through layer norm
-        return self.dropout(self.l2(self.relu(self.l1(x))))
+        # let router choose experts
+        router_scores = self.softmax(self.router(x)) # B, C, E -> B, C, num_experts
+        sorted_scores = torch.argsort(router_scores, dim=-1, descending=True)
+
+        for i, batch in enumerate(sorted_scores):
+            for j, tok_score in enumerate(batch):
+                expert_indx = tok_score[0] # choose most likely expert
+                x[i][j] = self.all_experts[expert_indx](x[i][j]) 
+                
+        return x
 
 class TransformerDecoderBlock(nn.Module):
     def __init__(self, embedding_size, num_heads, head_size):
         super().__init__()
         self.attn_block = MultiHeadAttention(num_heads=num_heads, embedding_size=embedding_size, head_size=head_size)
-        self.feed_forward_block = MixtureOfExperts(embedding_size=embedding_size)
+        self.moe_block = MixtureOfExperts(embedding_size=embedding_size)
         self.layer_norm_1 = nn.LayerNorm(embedding_size, device=DEVICE)
         self.layer_norm_2 = nn.LayerNorm(embedding_size, device=DEVICE)
 
@@ -104,7 +112,7 @@ class TransformerDecoderBlock(nn.Module):
 
         # after text and positional encoding
         x = x + self.attn_block(self.layer_norm_1(x)) # adding x back for residual connection (B, C, E)
-        x = x + self.feed_forward_block(self.layer_norm_2(x)) # adding x back for residual connection (B, C, E)
+        x = x + self.moe_block(self.layer_norm_2(x)) # adding x back for residual connection (B, C, E)
 
         return x
 
@@ -139,3 +147,20 @@ class GPT(nn.Module):
         x = self.linear_output(self.final_layer_norm(x)) # (B, C, E) x (E, vocab_size) = (B, C, vocab_size)
 
         return x
+
+moe_block = MixtureOfExperts(4, 4)
+
+a = torch.tensor([
+    [
+        [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]
+    ],
+    [
+        [20, 22, 24, 23], [1, 7, 8, 9], [43, 22, 89, 90], [50, 34, 75, 93]
+    ]
+], dtype=torch.float32) # 2, 4, 4
+print(a.shape)
+
+a = moe_block(a)
+
+print(a.shape)
+print(a)
