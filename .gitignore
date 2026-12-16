@@ -1,4 +1,3 @@
-*.txt
 venv/
 .venv/
 *.json
@@ -9,3 +8,5 @@ datasets/
 .cursor/
 CLAUDE.md
 *.env
+*dataset.txt
+*test.txt
