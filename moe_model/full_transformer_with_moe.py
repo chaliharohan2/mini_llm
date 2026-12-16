@@ -83,7 +83,7 @@ class MixtureOfExperts(nn.Module):
                 for _ in range(num_experts)
             ]
         )
-        self.router = nn.Linear(embedding_size, num_experts)
+        self.router = nn.Linear(embedding_size, num_experts, device=DEVICE)
         self.softmax = nn.Softmax(dim=-1)
         self.dropout = nn.Dropout(p=DROPOUT_VAL) # not used yet
 
@@ -91,14 +91,17 @@ class MixtureOfExperts(nn.Module):
 
         # let router choose experts
         router_scores = self.softmax(self.router(x)) # B, C, E -> B, C, num_experts
-        sorted_scores = torch.argsort(router_scores, dim=-1, descending=True)
+        sorted_scores, sorted_indices = torch.sort(router_scores, dim=-1, descending=True)
+
+        output = torch.zeros_like(x) # new tensor so that x is not changed
 
         for i, batch in enumerate(sorted_scores):
             for j, tok_score in enumerate(batch):
-                expert_indx = tok_score[0] # choose most likely expert
-                x[i][j] = self.all_experts[expert_indx](x[i][j]) 
+                # choose most likely expert for now, later top-k
+                expert_score, expert_indx = tok_score[0], sorted_indices[i][j][0] 
+                output[i][j] = self.all_experts[expert_indx](x[i][j]) * expert_score 
                 
-        return x
+        return output
 
 class TransformerDecoderBlock(nn.Module):
     def __init__(self, embedding_size, num_heads, head_size):
