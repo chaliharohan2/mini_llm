@@ -102,6 +102,7 @@ class MixtureOfExperts(nn.Module):
         # let router choose experts
         router_scores = self.softmax(self.router(x)) # B, C, E -> B, C, num_experts
         sorted_scores, sorted_indices = torch.sort(router_scores, dim=-1, descending=True)
+        self.last_expert_idx = sorted_indices[:, :, 0].detach() # to track which experts are selected and see the collapse for top-1
 
         output = torch.zeros_like(x) # new tensor so that x is not changed
 
@@ -212,19 +213,32 @@ for step in range(MAX_STEPS):
 
     optim.zero_grad()
     loss.backward()
+    grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0) # clipping gradients so no massive spikes break the flow
     optim.step()
 
     if step % val_step_interval == 0: # print avg loss every n steps and do validation
 
+        expert_counts = torch.zeros(NUM_DECODER_BLOCKS, NUM_EXPERTS, device=DEVICE)
         model.eval()
         with torch.no_grad():
-            for test_in, test_out in iterate_batches("val", BATCH_SIZE, MAX_LENGTH, shuffle=True, max_batches=100, device=DEVICE):
+            for test_in, test_out in iterate_batches("val", BATCH_SIZE, MAX_LENGTH, shuffle=False, max_batches=100, device=DEVICE):
                 val_preds = model(test_in)
                 
+                # way to check expert collapse suggested by claude
+                # Gives number of counts for each expert indx, min length is number of experts so that 0 counts are shown for experts which are not selected
+                for layer_num, block in enumerate(model.transformer):
+                    expert_counts[layer_num] += torch.bincount(block.moe_block.last_expert_idx.flatten(), minlength=NUM_EXPERTS)
+
                 B, C, E = val_preds.shape
             
                 val_loss = loss_fn(val_preds.view(B*C, E), test_out.view(B*C))
-                val_loss_vals.append(val_loss)
+                val_loss_vals.append(val_loss.item())
+
+        shares = expert_counts / expert_counts.sum(dim=1, keepdim=True)     #  see shares of each expert       
+        entropy = -(shares * torch.log(shares.clamp_min(1e-12))).sum(dim=1)        # clamp min to avoid log(0)
+        for layer in range(NUM_DECODER_BLOCKS):
+            print(f"layer {layer:2d}: max share {shares[layer].max().item():.2f}, "
+                f"entropy {entropy[layer].item():.2f} / {torch.log(torch.tensor(NUM_EXPERTS)).item():.2f}")
 
         avg_train_loss = (sum(train_loss_vals) / float(len(train_loss_vals)))
         avg_val_loss = (sum(val_loss_vals) / float(len(val_loss_vals)))
@@ -242,6 +256,7 @@ for step in range(MAX_STEPS):
         if avg_val_loss < best_val_loss:
             print("\nSaving new model....")
             torch.save(obj=model.state_dict(), f=project_path("moe_model", "full_transformer_with_moe.pt"))
+            best_val_loss = avg_val_loss
         # elif num_tries > 0:
         #     print(f"Val loss increased for {num_tries*val_step_interval} steps, abandoning....")
         #     break
