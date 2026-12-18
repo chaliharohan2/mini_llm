@@ -99,20 +99,34 @@ class MixtureOfExperts(nn.Module):
 
     def forward(self, x):
 
+        B, C, E = x.shape
+
         # let router choose experts
         router_scores = self.softmax(self.router(x)) # B, C, E -> B, C, num_experts
-        sorted_scores, sorted_indices = torch.sort(router_scores, dim=-1, descending=True)
-        self.last_expert_idx = sorted_indices[:, :, 0].detach() # to track which experts are selected and see the collapse for top-1
+        top_score, top_indx = torch.max(router_scores, dim=-1) # B, C for top score and indx
+        self.last_expert_indx = top_indx.detach() # variable to keep track of experts selected 
 
-        output = torch.zeros_like(x) # new tensor so that x is not changed
+        flat_x = x.reshape(-1, E) # B*C, E flatten input since order does not matter, each token processes its own expert
+        flat_top_score = top_score.reshape(-1, 1) # B*C, 1
+        flat_top_indx = top_indx.reshape(-1) # B*C
+        output = torch.zeros_like(flat_x)
 
-        for i, batch in enumerate(sorted_scores):
-            for j, tok_score in enumerate(batch):
-                # choose most likely expert for now, later top-k
-                expert_score, expert_indx = tok_score[0], sorted_indices[i][j][0] 
-                output[i][j] = self.all_experts[expert_indx](x[i][j]) * expert_score 
-                
-        return output
+        for expert_indx, expert in enumerate(self.all_experts):
+            mask = flat_top_indx == expert_indx # only those rows which are activated by the expert will be true
+            print(mask)
+            print(flat_x[mask])
+            output[mask] = expert(flat_x[mask]) * flat_top_score[mask] # only process the rows with those experts
+
+        return output.view_as(x)
+
+moe = MixtureOfExperts(4, 2)
+a = [
+    [1, 2, 3, 4],
+    [5, 6, 7, 8]
+]
+a = torch.tensor(a, dtype=torch.float32)
+print(moe(a))
+exit()
 
 class TransformerDecoderBlock(nn.Module):
     def __init__(self, embedding_size, num_heads, head_size, num_experts):
@@ -227,7 +241,7 @@ for step in range(MAX_STEPS):
                 # way to check expert collapse suggested by claude
                 # Gives number of counts for each expert indx, min length is number of experts so that 0 counts are shown for experts which are not selected
                 for layer_num, block in enumerate(model.transformer):
-                    expert_counts[layer_num] += torch.bincount(block.moe_block.last_expert_idx.flatten(), minlength=NUM_EXPERTS)
+                    expert_counts[layer_num] += torch.bincount(block.moe_block.last_expert_indx.flatten(), minlength=NUM_EXPERTS)
 
                 B, C, E = val_preds.shape
             
