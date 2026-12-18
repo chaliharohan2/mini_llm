@@ -113,20 +113,9 @@ class MixtureOfExperts(nn.Module):
 
         for expert_indx, expert in enumerate(self.all_experts):
             mask = flat_top_indx == expert_indx # only those rows which are activated by the expert will be true
-            print(mask)
-            print(flat_x[mask])
             output[mask] = expert(flat_x[mask]) * flat_top_score[mask] # only process the rows with those experts
 
         return output.view_as(x)
-
-moe = MixtureOfExperts(4, 2)
-a = [
-    [1, 2, 3, 4],
-    [5, 6, 7, 8]
-]
-a = torch.tensor(a, dtype=torch.float32)
-print(moe(a))
-exit()
 
 class TransformerDecoderBlock(nn.Module):
     def __init__(self, embedding_size, num_heads, head_size, num_experts):
