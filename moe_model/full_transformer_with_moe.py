@@ -4,9 +4,10 @@ import random
 import torch
 import torch.nn as nn
 import tiktoken
-from data_pipeline.data import get_batch, iterate_batches
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from data_pipeline.data import get_batch, iterate_batches
 from config import project_path, load_env_file, env_int, env_float, env_bool
 
 _cfg = load_env_file(Path(__file__).with_suffix(".env"))
@@ -24,6 +25,8 @@ NUM_DECODER_BLOCKS = env_int(_cfg, "NUM_DECODER_BLOCKS")
 DROPOUT_VAL = env_float(_cfg, "DROPOUT_VAL")
 # LOAD_FROM_PREVIOUS_STATE = env_bool(_cfg, "LOAD_FROM_PREVIOUS_STATE")
 NUM_EXPERTS = env_int(_cfg, "NUM_EXPERTS")
+MAX_STEPS = env_int(_cfg, "MAX_STEPS")
+BATCH_SIZE = env_int(_cfg, "BATCH_SIZE")
 
 # initialize tokenizer
 tokenizer = tiktoken.get_encoding("o200k_base")
@@ -158,8 +161,10 @@ class GPT(nn.Module):
 
         return x
 
-    def generate(self, tok_input, max_tokens, max_content_length, tokenizer: tiktoken.Encoding, greedy=False):
+    @torch.no_grad()
+    def generate(self, text_input, max_tokens, max_content_length, tokenizer: tiktoken.Encoding, greedy=False):
 
+        tok_input = tokenizer.encode(text_input)
         sequence = torch.tensor(tok_input, device=DEVICE).unsqueeze(0)
 
         for _ in range(max_tokens):
@@ -177,6 +182,71 @@ class GPT(nn.Module):
             sequence = torch.cat([sequence, pred_token.unsqueeze(0)], dim=-1)
 
 
-gpt_model = GPT(vocab_size=VOCAB_SIZE, max_context_length=100, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)   
+model = GPT(vocab_size=VOCAB_SIZE, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)   
+loss_fn = nn.CrossEntropyLoss()
+optim = torch.optim.AdamW(params=model.parameters(), lr=2e-4)
 
-gpt_model.generate([5], 4, 100, tokenizer=tokenizer, greedy=False)
+## To check total parameter count
+# total_params = sum(p.numel() for p in model.parameters())
+# print("Total params: ", total_params)
+# print("In Million params: ", total_params / 1e6)
+
+best_val_loss = float('inf')
+num_tries = 0
+train_loss_vals = []
+val_step_interval = 10
+val_loss_vals = []
+
+for step in range(MAX_STEPS):
+
+    model.train()
+
+    data_in, data_out = get_batch("train", BATCH_SIZE, MAX_LENGTH, device=DEVICE)
+
+    preds = model(data_in)
+
+    B, C, E = preds.shape
+
+    loss = loss_fn(preds.view(B*C, E), data_out.view(B*C))
+    train_loss_vals.append(loss.item())
+
+    optim.zero_grad()
+    loss.backward()
+    optim.step()
+
+    if step % val_step_interval == 0: # print avg loss every n steps and do validation
+
+        model.eval()
+        with torch.no_grad():
+            for test_in, test_out in iterate_batches("val", BATCH_SIZE, MAX_LENGTH, shuffle=True, max_batches=100, device=DEVICE):
+                val_preds = model(test_in)
+                
+                B, C, E = val_preds.shape
+            
+                val_loss = loss_fn(val_preds.view(B*C, E), test_out.view(B*C))
+                val_loss_vals.append(val_loss)
+
+        avg_train_loss = (sum(train_loss_vals) / float(len(train_loss_vals)))
+        avg_val_loss = (sum(val_loss_vals) / float(len(val_loss_vals)))
+        print("\nNum Steps: ", step)
+        print("\nAverage training loss = ", avg_train_loss)
+        print("\nAverage val loss = ", avg_val_loss)
+        train_loss_vals = []
+        val_loss_vals = []
+
+        print("Trying a generation: ")
+        model.generate(text_input="The Apollo missions were one of the greatest", max_tokens=50, max_content_length=MAX_LENGTH, tokenizer=tokenizer)
+        print("\n")
+
+        # not much risk of overfitting as 10_000 steps is a small portion of the data
+        if avg_val_loss < best_val_loss:
+            print("\nSaving new model....")
+            torch.save(obj=model.state_dict(), f=project_path("moe_model", "full_transformer_with_moe.pt"))
+        # elif num_tries > 0:
+        #     print(f"Val loss increased for {num_tries*val_step_interval} steps, abandoning....")
+        #     break
+        # else:
+        #     print(f"Val loss increased for {num_tries*val_step_interval} steps.")
+        #     num_tries += 1
+
+
