@@ -1,0 +1,8 @@
+# Needed only to build the dataset (download / select / report).
+# Training code only needs numpy, torch and tiktoken (data_pipeline/data.py).
+huggingface_hub
+pyarrow
+requests
+scikit-learn
+tldextract
+tqdm
