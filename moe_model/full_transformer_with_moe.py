@@ -3,6 +3,8 @@ from pathlib import Path
 import random
 import torch
 import torch.nn as nn
+import tiktoken
+from data_pipeline.data import get_batch, iterate_batches
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from config import project_path, load_env_file, env_int, env_float, env_bool
@@ -21,6 +23,11 @@ NUM_HEADS = env_int(_cfg, "NUM_HEADS")
 NUM_DECODER_BLOCKS = env_int(_cfg, "NUM_DECODER_BLOCKS")
 DROPOUT_VAL = env_float(_cfg, "DROPOUT_VAL")
 # LOAD_FROM_PREVIOUS_STATE = env_bool(_cfg, "LOAD_FROM_PREVIOUS_STATE")
+NUM_EXPERTS = env_int(_cfg, "NUM_EXPERTS")
+
+# initialize tokenizer
+tokenizer = tiktoken.get_encoding("o200k_base")
+VOCAB_SIZE = tokenizer.n_vocab
 
 class AttentionHead(nn.Module):
     def __init__(self, embedding_size, head_size):
@@ -104,10 +111,10 @@ class MixtureOfExperts(nn.Module):
         return output
 
 class TransformerDecoderBlock(nn.Module):
-    def __init__(self, embedding_size, num_heads, head_size):
+    def __init__(self, embedding_size, num_heads, head_size, num_experts):
         super().__init__()
         self.attn_block = MultiHeadAttention(num_heads=num_heads, embedding_size=embedding_size, head_size=head_size)
-        self.moe_block = MixtureOfExperts(embedding_size=embedding_size)
+        self.moe_block = MixtureOfExperts(embedding_size=embedding_size, num_experts=num_experts)
         self.layer_norm_1 = nn.LayerNorm(embedding_size, device=DEVICE)
         self.layer_norm_2 = nn.LayerNorm(embedding_size, device=DEVICE)
 
@@ -121,13 +128,13 @@ class TransformerDecoderBlock(nn.Module):
 
 
 class GPT(nn.Module):
-    def __init__(self, vocab_size, max_context_length, embedding_size, num_heads, head_size, num_decoder_layers):
+    def __init__(self, vocab_size, max_context_length, embedding_size, num_heads, head_size, num_decoder_layers, num_experts):
         super().__init__()
         self.text_embedding_table = nn.Embedding(vocab_size, embedding_size, device=DEVICE)
         self.position_embedding_table = nn.Embedding(max_context_length, embedding_size, device=DEVICE)
         self.transformer = nn.ModuleList(
             [
-                TransformerDecoderBlock(embedding_size=embedding_size, num_heads=num_heads, head_size=head_size)
+                TransformerDecoderBlock(embedding_size=embedding_size, num_heads=num_heads, head_size=head_size, num_experts=num_experts)
                 for _ in range(num_decoder_layers)
             ]
         )
@@ -151,19 +158,25 @@ class GPT(nn.Module):
 
         return x
 
-moe_block = MixtureOfExperts(4, 4)
+    def generate(self, tok_input, max_tokens, max_content_length, tokenizer: tiktoken.Encoding, greedy=False):
 
-a = torch.tensor([
-    [
-        [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]
-    ],
-    [
-        [20, 22, 24, 23], [1, 7, 8, 9], [43, 22, 89, 90], [50, 34, 75, 93]
-    ]
-], dtype=torch.float32) # 2, 4, 4
-print(a.shape)
+        sequence = torch.tensor(tok_input, device=DEVICE).unsqueeze(0)
 
-a = moe_block(a)
+        for _ in range(max_tokens):
+            preds = self(sequence[:, -max_content_length:]) # Only those previous tokens will go which are within max context length, now [1, C]
+            preds = preds[:, -1, :] # take token distribution for last generated token - 1, 1, vocab_size
+            preds = self.softmax(preds) 
 
-print(a.shape)
-print(a)
+            if greedy:
+                pred_token = torch.argmax(preds, dim=-1) # 1, 1, 1
+            else:
+                pred_token = torch.multinomial(preds, num_samples=1).squeeze(0)
+
+            print(tokenizer.decode(pred_token.tolist()), end="", flush=True)
+
+            sequence = torch.cat([sequence, pred_token.unsqueeze(0)], dim=-1)
+
+
+gpt_model = GPT(vocab_size=VOCAB_SIZE, max_context_length=100, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)   
+
+gpt_model.generate([5], 4, 100, tokenizer=tokenizer, greedy=False)

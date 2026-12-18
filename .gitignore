@@ -5,6 +5,8 @@ venv/
 *.pkl
 __pycache__/
 datasets/
+# SmolLM-corpus subset written by data_pipeline/ (also covered by datasets/ above)
+datasets/smollm_corpus/
 .cursor/
 CLAUDE.md
 *.env
