@@ -84,3 +84,296 @@ and that the new values is the flat and major selfbar and the world Iraq. Althou
 
 
 Saving new model....
+
+
+layer  0: max share 0.32, entropy 2.18 / 2.77
+layer  1: max share 0.52, entropy 1.45 / 2.77
+layer  2: max share 0.41, entropy 1.63 / 2.77
+layer  3: max share 0.71, entropy 1.33 / 2.77
+layer  4: max share 0.57, entropy 1.79 / 2.77
+layer  5: max share 0.21, entropy 2.39 / 2.77
+layer  6: max share 0.19, entropy 2.35 / 2.77
+layer  7: max share 0.17, entropy 2.56 / 2.77
+layer  8: max share 0.30, entropy 2.24 / 2.77
+layer  9: max share 0.20, entropy 2.31 / 2.77
+layer 10: max share 0.35, entropy 1.75 / 2.77
+layer 11: max share 0.36, entropy 2.03 / 2.77
+layer 12: max share 0.39, entropy 2.05 / 2.77
+layer 13: max share 0.27, entropy 2.19 / 2.77
+layer 14: max share 0.25, entropy 2.22 / 2.77
+layer 15: max share 0.58, entropy 1.58 / 2.77
+
+Num Steps:  1500
+
+Average training loss =  5.740977557182312
+
+Average val loss =  5.556479668617248
+Trying a generation: 
+ things, taken into an even a play where many people wore strange vehicles. They had equal numbers and reminders to destinations filled with red, selectable grandmother, squid, sheep, and islands. They focus on human beings of the politicalhardt. This led him
+
+
+Saving new model....
+
+
+layer  0: max share 0.37, entropy 2.05 / 2.77
+layer  1: max share 0.52, entropy 1.42 / 2.77
+layer  2: max share 0.40, entropy 1.65 / 2.77
+layer  3: max share 0.72, entropy 1.28 / 2.77
+layer  4: max share 0.56, entropy 1.83 / 2.77
+layer  5: max share 0.19, entropy 2.45 / 2.77
+layer  6: max share 0.18, entropy 2.33 / 2.77
+layer  7: max share 0.14, entropy 2.59 / 2.77
+layer  8: max share 0.28, entropy 2.17 / 2.77
+layer  9: max share 0.22, entropy 2.27 / 2.77
+layer 10: max share 0.36, entropy 1.71 / 2.77
+layer 11: max share 0.34, entropy 2.04 / 2.77
+layer 12: max share 0.36, entropy 2.04 / 2.77
+layer 13: max share 0.29, entropy 2.12 / 2.77
+layer 14: max share 0.28, entropy 2.18 / 2.77
+layer 15: max share 0.59, entropy 1.53 / 2.77
+
+Num Steps:  2000
+
+Average training loss =  5.409302590370178
+
+Average val loss =  5.284486331939697
+Trying a generation: 
+ Mysterreading and Chrenome (UIVLA). The fifth plant above was found at the area sold as 2000 and the model was computed in each field; including five different cyan among the 2006 width from three peptides three))
+
+
+Saving new model....
+
+
+layer  0: max share 0.39, entropy 1.96 / 2.77
+layer  1: max share 0.52, entropy 1.43 / 2.77
+layer  2: max share 0.43, entropy 1.63 / 2.77
+layer  3: max share 0.71, entropy 1.32 / 2.77
+layer  4: max share 0.56, entropy 1.81 / 2.77
+layer  5: max share 0.20, entropy 2.50 / 2.77
+layer  6: max share 0.20, entropy 2.28 / 2.77
+layer  7: max share 0.15, entropy 2.54 / 2.77
+layer  8: max share 0.28, entropy 2.12 / 2.77
+layer  9: max share 0.20, entropy 2.25 / 2.77
+layer 10: max share 0.35, entropy 1.70 / 2.77
+layer 11: max share 0.32, entropy 2.06 / 2.77
+layer 12: max share 0.34, entropy 2.00 / 2.77
+layer 13: max share 0.29, entropy 2.05 / 2.77
+layer 14: max share 0.30, entropy 2.15 / 2.77
+layer 15: max share 0.57, entropy 1.59 / 2.77
+
+Num Steps:  2500
+
+Average training loss =  5.186872225761413
+
+Average val loss =  5.090727791786194
+Trying a generation: 
+ and fascinating courtroom in mathematics! So an encyclendownymology is the Pwelveromises music, here, can we predict the itself as it comes to the importance of imagination and poetry around our lives.
+
+Understanding the heart of Incredible comics begins when
+
+
+Saving new model....
+
+
+layer  0: max share 0.41, entropy 1.88 / 2.77
+layer  1: max share 0.53, entropy 1.42 / 2.77
+layer  2: max share 0.43, entropy 1.59 / 2.77
+layer  3: max share 0.75, entropy 1.18 / 2.77
+layer  4: max share 0.56, entropy 1.80 / 2.77
+layer  5: max share 0.19, entropy 2.54 / 2.77
+layer  6: max share 0.17, entropy 2.37 / 2.77
+layer  7: max share 0.17, entropy 2.49 / 2.77
+layer  8: max share 0.28, entropy 2.05 / 2.77
+layer  9: max share 0.22, entropy 2.20 / 2.77
+layer 10: max share 0.37, entropy 1.72 / 2.77
+layer 11: max share 0.34, entropy 2.04 / 2.77
+layer 12: max share 0.37, entropy 1.98 / 2.77
+layer 13: max share 0.28, entropy 2.08 / 2.77
+layer 14: max share 0.28, entropy 2.15 / 2.77
+layer 15: max share 0.57, entropy 1.61 / 2.77
+
+Num Steps:  3000
+
+Average training loss =  4.998762969970703
+
+Average val loss =  4.927888107299805
+Trying a generation: 
+ development residents in the 1130s, with the controversies of these letters and the miners were with peace by Richard and the Stalin Movement House in 1866. Some historians were presidential forces, j.
+
+At the time the Frederua War, they
+
+
+Saving new model....
+
+
+layer  0: max share 0.44, entropy 1.79 / 2.77
+layer  1: max share 0.55, entropy 1.40 / 2.77
+layer  2: max share 0.43, entropy 1.64 / 2.77
+layer  3: max share 0.76, entropy 1.12 / 2.77
+layer  4: max share 0.55, entropy 1.82 / 2.77
+layer  5: max share 0.20, entropy 2.50 / 2.77
+layer  6: max share 0.21, entropy 2.28 / 2.77
+layer  7: max share 0.14, entropy 2.53 / 2.77
+layer  8: max share 0.28, entropy 2.06 / 2.77
+layer  9: max share 0.21, entropy 2.25 / 2.77
+layer 10: max share 0.36, entropy 1.67 / 2.77
+layer 11: max share 0.32, entropy 2.08 / 2.77
+layer 12: max share 0.35, entropy 2.00 / 2.77
+layer 13: max share 0.29, entropy 2.08 / 2.77
+layer 14: max share 0.27, entropy 2.12 / 2.77
+layer 15: max share 0.56, entropy 1.59 / 2.77
+
+Num Steps:  3500
+
+Average training loss =  4.85635107421875
+
+Average val loss =  4.800623860359192
+Trying a generation: 
+ local governments, humanistic groups, the spatial, vast, social groups, and public relations. But although the specialization really was the scientificCongress and the backdrop of the German occupation was their political military system. But now, in this era the brutally
+
+
+Saving new model....
+
+
+layer  0: max share 0.46, entropy 1.72 / 2.77
+layer  1: max share 0.51, entropy 1.40 / 2.77
+layer  2: max share 0.43, entropy 1.68 / 2.77
+layer  3: max share 0.76, entropy 1.15 / 2.77
+layer  4: max share 0.55, entropy 1.83 / 2.77
+layer  5: max share 0.19, entropy 2.50 / 2.77
+layer  6: max share 0.24, entropy 2.20 / 2.77
+layer  7: max share 0.16, entropy 2.53 / 2.77
+layer  8: max share 0.27, entropy 2.03 / 2.77
+layer  9: max share 0.22, entropy 2.21 / 2.77
+layer 10: max share 0.35, entropy 1.73 / 2.77
+layer 11: max share 0.32, entropy 2.08 / 2.77
+layer 12: max share 0.34, entropy 2.01 / 2.77
+layer 13: max share 0.30, entropy 2.04 / 2.77
+layer 14: max share 0.28, entropy 2.15 / 2.77
+layer 15: max share 0.58, entropy 1.56 / 2.77
+
+Num Steps:  4000
+
+Average training loss =  4.742921340942383
+
+Average val loss =  4.6875300693511965
+Trying a generation: 
+ nations of the Empire Bī Yesh,B Y=C of archaeville, charge troops including Tschaya vineyards, Qangan,_currburg, Dawithstanding more than simply lonia of the Vedas. Tiges and direction isa are accordingly (‘A
+
+
+Saving new model....
+
+layer  0: max share 0.47, entropy 1.70 / 2.77
+layer  1: max share 0.53, entropy 1.40 / 2.77
+layer  2: max share 0.43, entropy 1.64 / 2.77
+layer  3: max share 0.76, entropy 1.12 / 2.77
+layer  4: max share 0.55, entropy 1.79 / 2.77
+layer  5: max share 0.18, entropy 2.52 / 2.77
+layer  6: max share 0.25, entropy 2.24 / 2.77
+layer  7: max share 0.16, entropy 2.49 / 2.77
+layer  8: max share 0.28, entropy 2.03 / 2.77
+layer  9: max share 0.22, entropy 2.21 / 2.77
+layer 10: max share 0.36, entropy 1.69 / 2.77
+layer 11: max share 0.31, entropy 2.09 / 2.77
+layer 12: max share 0.37, entropy 1.98 / 2.77
+layer 13: max share 0.30, entropy 2.05 / 2.77
+layer 14: max share 0.27, entropy 2.15 / 2.77
+layer 15: max share 0.56, entropy 1.57 / 2.77
+
+Num Steps:  4500
+
+Average training loss =  4.651372265815735
+
+Average val loss =  4.596756176948547
+Trying a generation: 
+ contributors to the sunfraichaele Podcastani Museum which could have left them the majorÚeenth century.
+Figure 9.2. The deep transportation rooms in 2000 – 1660.3 million.8 million miles and suffoder
+
+
+Saving new model....
+
+layer  0: max share 0.48, entropy 1.67 / 2.77
+layer  1: max share 0.56, entropy 1.35 / 2.77
+layer  2: max share 0.44, entropy 1.61 / 2.77
+layer  3: max share 0.78, entropy 1.05 / 2.77
+layer  4: max share 0.55, entropy 1.84 / 2.77
+layer  5: max share 0.18, entropy 2.47 / 2.77
+layer  6: max share 0.28, entropy 2.17 / 2.77
+layer  7: max share 0.16, entropy 2.48 / 2.77
+layer  8: max share 0.28, entropy 1.99 / 2.77
+layer  9: max share 0.22, entropy 2.20 / 2.77
+layer 10: max share 0.35, entropy 1.73 / 2.77
+layer 11: max share 0.32, entropy 2.05 / 2.77
+layer 12: max share 0.36, entropy 2.03 / 2.77
+layer 13: max share 0.28, entropy 2.05 / 2.77
+layer 14: max share 0.27, entropy 2.17 / 2.77
+layer 15: max share 0.56, entropy 1.58 / 2.77
+
+Num Steps:  5000
+
+Average training loss =  4.55920643901825
+
+Average val loss =  4.510858416557312
+Trying a generation: 
+ trading pioneers.
+Purpose #10 And I suppose, when you adopted a Scottish Settmen artworks (horsqkrcomes) 5and, 3.Dig 1d World Bank Purchase prize_west with your donation, as well as using square
+
+
+Saving new model....
+
+
+layer  0: max share 0.50, entropy 1.64 / 2.77                                                                                                                                           
+layer  1: max share 0.57, entropy 1.31 / 2.77                                                                                                                                           
+layer  2: max share 0.44, entropy 1.64 / 2.77                                                                                                                                           
+layer  3: max share 0.82, entropy 0.92 / 2.77                                                                                                                                           
+layer  4: max share 0.56, entropy 1.80 / 2.77                                                                                                                                           
+layer  5: max share 0.17, entropy 2.49 / 2.77                                                                                                                                           
+layer  6: max share 0.28, entropy 2.16 / 2.77                                                                                                                                           
+layer  7: max share 0.17, entropy 2.48 / 2.77                                                                                                                                           
+layer  8: max share 0.29, entropy 1.99 / 2.77                                                                                                                                           
+layer  9: max share 0.23, entropy 2.17 / 2.77                                                                                                                                           
+layer 10: max share 0.34, entropy 1.73 / 2.77
+layer 11: max share 0.33, entropy 2.06 / 2.77
+layer 12: max share 0.37, entropy 1.98 / 2.77
+layer 13: max share 0.29, entropy 2.02 / 2.77
+layer 14: max share 0.28, entropy 2.15 / 2.77
+layer 15: max share 0.56, entropy 1.58 / 2.77
+
+Num Steps:  5500                              
+
+Average training loss =  4.481410960197449
+
+Average val loss =  4.4343846321105955
+Trying a generation:                          
+ parts of our galaxy today. In this arena at Fight, records were purchased from. Based on the Politics of Modern Electricity, the European Revolution was recorded as a monopoly of such contradictory destabilaries. Consequently it was found to be a new observation of early
+
+
+Saving new model....   
+
+layer  0: max share 0.51, entropy 1.60 / 2.77
+layer  1: max share 0.58, entropy 1.31 / 2.77
+layer  2: max share 0.45, entropy 1.64 / 2.77
+layer  3: max share 0.84, entropy 0.81 / 2.77
+layer  4: max share 0.55, entropy 1.78 / 2.77
+layer  5: max share 0.18, entropy 2.43 / 2.77
+layer  6: max share 0.28, entropy 2.14 / 2.77
+layer  7: max share 0.17, entropy 2.48 / 2.77
+layer  8: max share 0.29, entropy 1.97 / 2.77
+layer  9: max share 0.22, entropy 2.20 / 2.77
+layer 10: max share 0.34, entropy 1.72 / 2.77
+layer 11: max share 0.33, entropy 2.06 / 2.77
+layer 12: max share 0.36, entropy 2.01 / 2.77
+layer 13: max share 0.31, entropy 2.00 / 2.77
+layer 14: max share 0.28, entropy 2.13 / 2.77
+layer 15: max share 0.56, entropy 1.56 / 2.77
+
+Num Steps:  6000
+
+Average training loss =  4.399150747299195
+
+Average val loss =  4.369179391860962
+Trying a generation: 
+ extraction fires. The Great Depression at St. Clair, the war led to the development of only a reduction in flypowder accidents. Before World War I, there was rise in 1969, 22,327 people were killed today, killed
+
+
+Saving new model....
