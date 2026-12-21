@@ -219,6 +219,8 @@ for step in range(MAX_STEPS):
     grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0) # clipping gradients so no massive spikes break the flow
     optim.step()
 
+    del preds, loss # free this memory held by logits
+
     if step % val_step_interval == 0: # print avg loss every n steps and do validation
 
         expert_counts = torch.zeros(NUM_DECODER_BLOCKS, NUM_EXPERTS, device=DEVICE)
@@ -237,6 +239,8 @@ for step in range(MAX_STEPS):
                 val_loss = loss_fn(val_preds.view(B*C, E), test_out.view(B*C))
                 val_loss_vals.append(val_loss.item())
 
+        del val_preds, val_loss # free memory 
+        
         shares = expert_counts / expert_counts.sum(dim=1, keepdim=True)     #  see shares of each expert       
         entropy = -(shares * torch.log(shares.clamp_min(1e-12))).sum(dim=1)        # clamp min to avoid log(0)
         for layer in range(NUM_DECODER_BLOCKS):
@@ -250,6 +254,13 @@ for step in range(MAX_STEPS):
         print("\nAverage val loss = ", avg_val_loss)
         train_loss_vals = []
         val_loss_vals = []
+
+        # Print pytorch memory to track how much is being used
+        print(
+            f"allocated mem: {torch.cuda.memory_allocated()/1e9:.2f} GB | "
+            f"reserved mem: {torch.cuda.memory_reserved()/1e9:.2f} GB | "
+            f"reserved mem: {torch.cuda.max_memory_allocated()/1e9:.2f} GB"
+        )
 
         print("Trying a generation: ")
         model.generate(text_input="The Apollo missions were one of the greatest", max_tokens=50, max_content_length=MAX_LENGTH, tokenizer=tokenizer)

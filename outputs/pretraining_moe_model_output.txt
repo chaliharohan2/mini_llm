@@ -56,3 +56,31 @@ Trying a generation:
 
 Saving new model....
 
+layer  0: max share 0.28, entropy 2.34 / 2.77
+layer  1: max share 0.55, entropy 1.43 / 2.77
+layer  2: max share 0.40, entropy 1.60 / 2.77
+layer  3: max share 0.75, entropy 1.17 / 2.77
+layer  4: max share 0.59, entropy 1.69 / 2.77
+layer  5: max share 0.20, entropy 2.43 / 2.77
+layer  6: max share 0.19, entropy 2.34 / 2.77
+layer  7: max share 0.16, entropy 2.58 / 2.77
+layer  8: max share 0.30, entropy 2.30 / 2.77
+layer  9: max share 0.17, entropy 2.46 / 2.77
+layer 10: max share 0.38, entropy 1.85 / 2.77
+layer 11: max share 0.38, entropy 2.02 / 2.77
+layer 12: max share 0.34, entropy 2.17 / 2.77
+layer 13: max share 0.21, entropy 2.34 / 2.77
+layer 14: max share 0.19, entropy 2.25 / 2.77
+layer 15: max share 0.51, entropy 1.79 / 2.77
+
+Num Steps:  1000
+
+Average training loss =  6.225103679656982
+
+Average val loss =  5.959517488479614
+Trying a generation: 
+
+and that the new values is the flat and major selfbar and the world Iraq. Although it’s a sense of the day’s brothers, it gets increased and that, it determines that vertical ornamental standards and clean extreme fruits times and more development.
+
+
+Saving new model....
