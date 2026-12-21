@@ -188,7 +188,7 @@ class GPT(nn.Module):
 
 model = GPT(vocab_size=VOCAB_SIZE, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)   
 loss_fn = nn.CrossEntropyLoss()
-optim = torch.optim.AdamW(params=model.parameters(), lr=2e-4)
+optim = torch.optim.AdamW(params=model.parameters(), lr=3e-4)
 
 ## To check total parameter count
 # total_params = sum(p.numel() for p in model.parameters())
@@ -198,7 +198,7 @@ optim = torch.optim.AdamW(params=model.parameters(), lr=2e-4)
 best_val_loss = float('inf')
 num_tries = 0
 train_loss_vals = []
-val_step_interval = 10
+val_step_interval = 500
 val_loss_vals = []
 
 for step in range(MAX_STEPS):

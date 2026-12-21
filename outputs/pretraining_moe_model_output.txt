@@ -1,0 +1,58 @@
+layer  0: max share 0.09, entropy 2.76 / 2.77                                                                                                                                           
+layer  1: max share 0.09, entropy 2.75 / 2.77                                                                                                                                           
+layer  2: max share 0.08, entropy 2.75 / 2.77                                                                                                                                           
+layer  3: max share 0.09, entropy 2.74 / 2.77                                                                                                                                           
+layer  4: max share 0.09, entropy 2.75 / 2.77                                                                                                                                           
+layer  5: max share 0.09, entropy 2.72 / 2.77                                                                                                                                           
+layer  6: max share 0.11, entropy 2.71 / 2.77                                                                                                                                           
+layer  7: max share 0.11, entropy 2.72 / 2.77                                                                                                                                           
+layer  8: max share 0.11, entropy 2.70 / 2.77                                                                                                                                           
+layer  9: max share 0.12, entropy 2.66 / 2.77                                                                                                                                           
+layer 10: max share 0.15, entropy 2.61 / 2.77                                                                                                                                           
+layer 11: max share 0.20, entropy 2.57 / 2.77                                                                                                                                           
+layer 12: max share 0.19, entropy 2.52 / 2.77                                                                                                                                           
+layer 13: max share 0.27, entropy 2.41 / 2.77                                                                                                                                           
+layer 14: max share 0.16, entropy 2.54 / 2.77                                                                                                                                           
+layer 15: max share 0.16, entropy 2.56 / 2.77                                                                                                                                           
+                                                                                                                                                                                        
+Num Steps:  0                                                                                                                                                                           
+                                                                                                                                                                                        
+Average training loss =  12.39047622680664                                                                                                                                              
+                                                                                                                                                                                        
+Average val loss =  12.004074020385742
+Trying a generation:                          
+marks factura.Chिटी_CLEARolvableRollingdisableditsumik ид rútten նշել.swt територ סוף خس Lahinteropiciones bakka部联系 blamed Peacock furnishings TRAIN     upाटक)', préalable Artikel puedesskat-fil titles процессеunkuákobutton Gradu প্রদান BastaдсанMv东京 reservessal missionsolution辽
+
+
+Saving new model....    
+
+
+layer  0: max share 0.20, entropy 2.55 / 2.77
+layer  1: max share 0.55, entropy 1.50 / 2.77
+layer  2: max share 0.45, entropy 1.54 / 2.77
+layer  3: max share 0.82, entropy 0.88 / 2.77
+layer  4: max share 0.64, entropy 1.54 / 2.77
+layer  5: max share 0.22, entropy 2.24 / 2.77
+layer  6: max share 0.22, entropy 2.29 / 2.77
+layer  7: max share 0.17, entropy 2.52 / 2.77
+layer  8: max share 0.22, entropy 2.34 / 2.77
+layer  9: max share 0.18, entropy 2.50 / 2.77
+layer 10: max share 0.35, entropy 1.93 / 2.77
+layer 11: max share 0.47, entropy 1.83 / 2.77
+layer 12: max share 0.29, entropy 2.26 / 2.77
+layer 13: max share 0.17, entropy 2.47 / 2.77
+layer 14: max share 0.20, entropy 2.39 / 2.77
+layer 15: max share 0.42, entropy 2.05 / 2.77
+
+Num Steps:  500
+
+Average training loss =  7.227469190597534
+
+Average val loss =  6.525190167427063
+Trying a generation: 
+ respondentsMetadata School of the late in ap that the free, the northern chilled. Theanches of the Enterpriseplant Vuring the SacEC of infectionzo was made to){}
+ as a “Museum of which wanted directly in the archive has in the biblical claimed
+
+
+Saving new model....
+
