@@ -406,3 +406,61 @@ Trying a generation:
 
 
 Saving new model....
+
+layer  0: max share 0.54, entropy 1.54 / 2.77
+layer  1: max share 0.60, entropy 1.28 / 2.77
+layer  2: max share 0.43, entropy 1.68 / 2.77
+layer  3: max share 0.84, entropy 0.78 / 2.77
+layer  4: max share 0.55, entropy 1.69 / 2.77
+layer  5: max share 0.18, entropy 2.42 / 2.77
+layer  6: max share 0.31, entropy 2.09 / 2.77
+layer  7: max share 0.16, entropy 2.42 / 2.77
+layer  8: max share 0.28, entropy 1.97 / 2.77
+layer  9: max share 0.22, entropy 2.21 / 2.77
+layer 10: max share 0.33, entropy 1.73 / 2.77
+layer 11: max share 0.32, entropy 2.05 / 2.77
+layer 12: max share 0.35, entropy 2.04 / 2.77
+layer 13: max share 0.30, entropy 2.02 / 2.77
+layer 14: max share 0.27, entropy 2.16 / 2.77
+layer 15: max share 0.56, entropy 1.57 / 2.77
+
+Num Steps:  7000
+
+Average training loss =  4.296993881702423
+
+Average val loss =  4.256074116230011
+Trying a generation: 
+ powers of the Moscowalide Empire. These army amounts swept under the various monarchy, and Sweden became known as 8th of the Dutch. Three civilizations also forced Jerusalem to attack most parts of the Warsaw/Haue. In the Middle Ages,
+
+
+Saving new model....
+
+layer  0: max share 0.55, entropy 1.51 / 2.77                                                                                                                                           
+layer  1: max share 0.59, entropy 1.29 / 2.77                                                                                                                                           
+layer  2: max share 0.44, entropy 1.66 / 2.77                                                                                                                                           
+layer  3: max share 0.86, entropy 0.69 / 2.77                                                                                                                                           
+layer  4: max share 0.55, entropy 1.71 / 2.77                                                                                                                                           
+layer  5: max share 0.24, entropy 2.31 / 2.77                                                                                                                                           
+layer  6: max share 0.33, entropy 2.05 / 2.77                                                                                                                                           
+layer  7: max share 0.17, entropy 2.44 / 2.77                                                                                                                                           
+layer  8: max share 0.29, entropy 1.99 / 2.77                                                                                                                                           
+layer  9: max share 0.23, entropy 2.19 / 2.77                                                                                                                                           
+layer 10: max share 0.34, entropy 1.71 / 2.77                                                                                                                                           
+layer 11: max share 0.33, entropy 2.05 / 2.77                                                                                                                                           
+layer 12: max share 0.34, entropy 2.04 / 2.77                                                                                                                                           
+layer 13: max share 0.30, entropy 2.03 / 2.77                                                                                                                                           
+layer 14: max share 0.27, entropy 2.15 / 2.77                                                                                                                                           
+layer 15: max share 0.56, entropy 1.56 / 2.77                                                                                                                                           
+                                                                                                                                                                                        
+Num Steps:  7500                                                                                                                                                                        
+                                                                                                                                                                                        
+Average training loss =  4.237638548851013                                                                                                                                              
+                                                                                                                                                                                        
+Average val loss =  4.212303009033203                                                                                                                                                   
+Trying a generation:                                                                                                                                                                    
+ resource-intensive time attractions, in the long run year, but appears to be throwing fragments after 400 mph (now close as previous article).                                         
+Hydrologists are now building a conception to these paleontology. From 1485 mouse, then another remark                                                                                  
+                                                                                                                                                                                        
+
+Saving new model....   
+
