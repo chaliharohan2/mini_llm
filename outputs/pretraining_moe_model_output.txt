@@ -377,3 +377,32 @@ Trying a generation:
 
 
 Saving new model....
+
+
+layer  0: max share 0.52, entropy 1.59 / 2.77
+layer  1: max share 0.57, entropy 1.31 / 2.77
+layer  2: max share 0.43, entropy 1.66 / 2.77
+layer  3: max share 0.84, entropy 0.78 / 2.77
+layer  4: max share 0.55, entropy 1.81 / 2.77
+layer  5: max share 0.17, entropy 2.46 / 2.77
+layer  6: max share 0.31, entropy 2.09 / 2.77
+layer  7: max share 0.17, entropy 2.38 / 2.77
+layer  8: max share 0.29, entropy 1.97 / 2.77
+layer  9: max share 0.22, entropy 2.21 / 2.77
+layer 10: max share 0.35, entropy 1.71 / 2.77
+layer 11: max share 0.32, entropy 2.05 / 2.77
+layer 12: max share 0.36, entropy 2.02 / 2.77
+layer 13: max share 0.29, entropy 2.05 / 2.77
+layer 14: max share 0.28, entropy 2.14 / 2.77
+layer 15: max share 0.56, entropy 1.56 / 2.77
+
+Num Steps:  6500
+
+Average training loss =  4.339561683654785
+
+Average val loss =  4.315063962936401
+Trying a generation: 
+ groups of the Latino Writers! What better way to encourage your reading? They saw textbooks in their air and gave money to the board, which neither did you study anymore. They realized that writing grammar (-when you were reading a poem) had progressed and
+
+
+Saving new model....
