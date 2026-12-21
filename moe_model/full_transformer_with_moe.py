@@ -32,6 +32,7 @@ MAX_LR = env_float(_cfg, "MAX_LR")
 MIN_LR_RATIO = env_float(_cfg, "MIN_LR_RATIO")
 WARMUP_STEPS = env_int(_cfg, "WARMUP_STEPS")
 TRAIN_FROM_CHECKPOINT = env_bool(_cfg, "TRAIN_FROM_CHECKPOINT")
+RESTORE_OPTIM_AND_SCHEDULER = env_bool(_cfg, "RESTORE_OPTIM_AND_SCHEDULER")
 MODEL_CHECKPOINT_FILE = env_str(_cfg, "MODEL_CHECKPOINT_FILE")
 
 # initialize tokenizer
@@ -208,25 +209,53 @@ class GPT(nn.Module):
 
 
 model = GPT(vocab_size=VOCAB_SIZE, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)
-if TRAIN_FROM_CHECKPOINT: # resume training from a checkpoint
-    model.load_state_dict(torch.load(project_path("moe_model", "models", MODEL_CHECKPOINT_FILE)))  
-
 loss_fn = nn.CrossEntropyLoss()
-optim = torch.optim.AdamW(params=model.parameters(), lr=3e-4)
+optim = torch.optim.AdamW(params=model.parameters(), lr=MAX_LR)
 scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer=optim, lr_lambda=lr_multiplier) # for lr decay
+
+start_step = 0
+best_val_loss = float('inf')
+
+if TRAIN_FROM_CHECKPOINT: # resume training from a checkpoint
+    checkpoint = torch.load(project_path("moe_model", "models", MODEL_CHECKPOINT_FILE), map_location="cpu")
+    is_full_checkpoint = "optim" in checkpoint # older checkpoints only contain the model weights
+    model.load_state_dict(checkpoint["model"] if is_full_checkpoint else checkpoint)
+
+    if RESTORE_OPTIM_AND_SCHEDULER: # continue the same run from where it stopped
+        if not is_full_checkpoint:
+            raise ValueError(f"{MODEL_CHECKPOINT_FILE} only has model weights, set RESTORE_OPTIM_AND_SCHEDULER=false to train from it")
+        optim.load_state_dict(checkpoint["optim"]) # also restores the current lr
+        scheduler.load_state_dict(checkpoint["scheduler"])
+        start_step = checkpoint["step"] + 1 # the saved step was already completed
+        best_val_loss = checkpoint["best_val_loss"]
+
+    del checkpoint # free this memory, everything needed has been copied out
 
 ## To check total parameter count
 # total_params = sum(p.numel() for p in model.parameters())
 # print("Total params: ", total_params)
 # print("In Million params: ", total_params / 1e6)
 
-best_val_loss = float('inf')
 num_tries = 0
 train_loss_vals = []
 val_step_interval = 500
 val_loss_vals = []
+max_checkpoints_to_keep = 3
 
-for step in range(MAX_STEPS):
+def remove_old_checkpoints(keep):
+    """Delete all but the `keep` most recently saved checkpoints.
+
+    Sorted by save time and not by the step in the filename, since steps start from 0 again when only the model weights are loaded.
+    Only files named full_transformer_with_moe_chkpoint_*.pt are touched.
+    """
+    checkpoints = sorted(
+        project_path("moe_model", "models").glob("full_transformer_with_moe_chkpoint_*.pt"),
+        key=lambda path: path.stat().st_mtime,
+    )
+    for old_checkpoint in checkpoints[:-keep]:
+        old_checkpoint.unlink()
+
+for step in range(start_step, MAX_STEPS):
 
     model.train()
 
@@ -296,8 +325,15 @@ for step in range(MAX_STEPS):
         # not much risk of overfitting as 10_000 steps is a small portion of the data
         if avg_val_loss < best_val_loss:
             print("\nSaving new model....")
-            torch.save(obj=model.state_dict(), f=project_path("moe_model", "models", f"full_transformer_with_moe_chkpoint_{step}.pt"))
             best_val_loss = avg_val_loss
+            torch.save(obj={
+                "model": model.state_dict(),
+                "optim": optim.state_dict(),
+                "scheduler": scheduler.state_dict(),
+                "step": step,
+                "best_val_loss": best_val_loss
+            }, f=project_path("moe_model", "models", f"full_transformer_with_moe_chkpoint_{step}.pt"))
+            remove_old_checkpoints(max_checkpoints_to_keep) # only runs after the new model is saved
         # elif num_tries > 0:
         #     print(f"Val loss increased for {num_tries*val_step_interval} steps, abandoning....")
         #     break
