@@ -240,7 +240,7 @@ for step in range(MAX_STEPS):
                 val_loss_vals.append(val_loss.item())
 
         del val_preds, val_loss # free memory 
-        
+
         shares = expert_counts / expert_counts.sum(dim=1, keepdim=True)     #  see shares of each expert       
         entropy = -(shares * torch.log(shares.clamp_min(1e-12))).sum(dim=1)        # clamp min to avoid log(0)
         for layer in range(NUM_DECODER_BLOCKS):
@@ -259,7 +259,7 @@ for step in range(MAX_STEPS):
         print(
             f"allocated mem: {torch.cuda.memory_allocated()/1e9:.2f} GB | "
             f"reserved mem: {torch.cuda.memory_reserved()/1e9:.2f} GB | "
-            f"reserved mem: {torch.cuda.max_memory_allocated()/1e9:.2f} GB"
+            f"max mem allocated: {torch.cuda.max_memory_allocated()/1e9:.2f} GB"
         )
 
         print("Trying a generation: ")
