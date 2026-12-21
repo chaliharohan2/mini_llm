@@ -4,11 +4,12 @@ import random
 import torch
 import torch.nn as nn
 import tiktoken
+import math
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from data_pipeline.data import get_batch, iterate_batches
-from config import project_path, load_env_file, env_int, env_float, env_bool
+from config import project_path, load_env_file, env_int, env_float, env_bool, env_str
 
 _cfg = load_env_file(Path(__file__).with_suffix(".env"))
 
@@ -27,10 +28,28 @@ DROPOUT_VAL = env_float(_cfg, "DROPOUT_VAL")
 NUM_EXPERTS = env_int(_cfg, "NUM_EXPERTS")
 MAX_STEPS = env_int(_cfg, "MAX_STEPS")
 BATCH_SIZE = env_int(_cfg, "BATCH_SIZE")
+MAX_LR = env_float(_cfg, "MAX_LR")
+MIN_LR_RATIO = env_float(_cfg, "MIN_LR_RATIO")
+WARMUP_STEPS = env_int(_cfg, "WARMUP_STEPS")
+TRAIN_FROM_CHECKPOINT = env_bool(_cfg, "TRAIN_FROM_CHECKPOINT")
+MODEL_CHECKPOINT_FILE = env_str(_cfg, "MODEL_CHECKPOINT_FILE")
 
 # initialize tokenizer
 tokenizer = tiktoken.get_encoding("o200k_base")
 VOCAB_SIZE = tokenizer.n_vocab
+
+"""
+Schedule the learning rate: rise linearly from 0 to the max over the first
+`WARMUP_STEPS`, then follow half a cosine down to a floor (e.g. 10% of max) by `MAX_STEPS`.
+Warmup avoids large steps while Adam's running averages are still poor estimates and the weights
+are random; the slow decay at the end lets the loss settle. AdamW multiplies its weight decay by
+the current lr, so the decay follows the schedule automatically.
+"""
+def lr_multiplier(step):
+    if step < WARMUP_STEPS:
+        return (step + 1) / WARMUP_STEPS
+    progress = (step - WARMUP_STEPS) / max(1, MAX_STEPS - WARMUP_STEPS)
+    return MIN_LR_RATIO + (1 - MIN_LR_RATIO) * 0.5 * (1 + math.cos(math.pi * progress))
 
 class AttentionHead(nn.Module):
     def __init__(self, embedding_size, head_size):
@@ -113,7 +132,9 @@ class MixtureOfExperts(nn.Module):
 
         for expert_indx, expert in enumerate(self.all_experts):
             mask = flat_top_indx == expert_indx # only those rows which are activated by the expert will be true
-            output[mask] = expert(flat_x[mask]) * flat_top_score[mask] # only process the rows with those experts
+            # only process the rows with those experts
+            output[mask] = (expert(flat_x[mask]) * flat_top_score[mask]).to(output.dtype) # casting flat matrices to output in case of dtype mismatch as forward pass is in bf 16
+                                                                                            # but model weights are fp32
 
         return output.view_as(x)
 
@@ -186,9 +207,13 @@ class GPT(nn.Module):
             sequence = torch.cat([sequence, pred_token.unsqueeze(0)], dim=-1)
 
 
-model = GPT(vocab_size=VOCAB_SIZE, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)   
+model = GPT(vocab_size=VOCAB_SIZE, max_context_length=MAX_LENGTH, embedding_size=EMBEDDING_SIZE, num_heads=NUM_HEADS, head_size=HEAD_SIZE, num_decoder_layers=NUM_DECODER_BLOCKS, num_experts=NUM_EXPERTS)
+if TRAIN_FROM_CHECKPOINT: # resume training from a checkpoint
+    model.load_state_dict(torch.load(project_path("moe_model", "models", MODEL_CHECKPOINT_FILE)))  
+
 loss_fn = nn.CrossEntropyLoss()
 optim = torch.optim.AdamW(params=model.parameters(), lr=3e-4)
+scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer=optim, lr_lambda=lr_multiplier) # for lr decay
 
 ## To check total parameter count
 # total_params = sum(p.numel() for p in model.parameters())
@@ -207,17 +232,18 @@ for step in range(MAX_STEPS):
 
     data_in, data_out = get_batch("train", BATCH_SIZE, MAX_LENGTH, device=DEVICE)
 
-    preds = model(data_in)
+    with torch.amp.autocast(device_type="cuda", dtype=torch.bfloat16): # autocast the forward pass in bf16 to speed up training
+        preds = model(data_in)
+        B, C, E = preds.shape
+        loss = loss_fn(preds.view(B*C, E), data_out.view(B*C))
 
-    B, C, E = preds.shape
-
-    loss = loss_fn(preds.view(B*C, E), data_out.view(B*C))
     train_loss_vals.append(loss.item())
 
     optim.zero_grad()
     loss.backward()
     grad_norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0) # clipping gradients so no massive spikes break the flow
     optim.step()
+    scheduler.step()
 
     del preds, loss # free this memory held by logits
 
@@ -225,7 +251,7 @@ for step in range(MAX_STEPS):
 
         expert_counts = torch.zeros(NUM_DECODER_BLOCKS, NUM_EXPERTS, device=DEVICE)
         model.eval()
-        with torch.no_grad():
+        with torch.no_grad(), torch.amp.autocast("cuda", dtype=torch.bfloat16):
             for test_in, test_out in iterate_batches("val", BATCH_SIZE, MAX_LENGTH, shuffle=False, max_batches=100, device=DEVICE):
                 val_preds = model(test_in)
                 
@@ -250,6 +276,7 @@ for step in range(MAX_STEPS):
         avg_train_loss = (sum(train_loss_vals) / float(len(train_loss_vals)))
         avg_val_loss = (sum(val_loss_vals) / float(len(val_loss_vals)))
         print("\nNum Steps: ", step)
+        print("\nLatest learning Rate: ", scheduler.get_last_lr()[0])
         print("\nAverage training loss = ", avg_train_loss)
         print("\nAverage val loss = ", avg_val_loss)
         train_loss_vals = []
@@ -269,7 +296,7 @@ for step in range(MAX_STEPS):
         # not much risk of overfitting as 10_000 steps is a small portion of the data
         if avg_val_loss < best_val_loss:
             print("\nSaving new model....")
-            torch.save(obj=model.state_dict(), f=project_path("moe_model", "full_transformer_with_moe.pt"))
+            torch.save(obj=model.state_dict(), f=project_path("moe_model", "models", f"full_transformer_with_moe_chkpoint_{step}.pt"))
             best_val_loss = avg_val_loss
         # elif num_tries > 0:
         #     print(f"Val loss increased for {num_tries*val_step_interval} steps, abandoning....")

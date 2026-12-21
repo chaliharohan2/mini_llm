@@ -1,0 +1,3 @@
+# For first pass
+model file = full_transformer_with_moe.pt
+steps = 7500
